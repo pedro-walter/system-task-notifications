@@ -1,0 +1,155 @@
+===============================================================================
+EXIT CODES REFERENCE
+===============================================================================
+
+All notification methods return exit codes that indicate which button was
+clicked or if an error occurred.
+
+===============================================================================
+EXIT CODE VALUES
+===============================================================================
+
+SUCCESS CODES (0):
+-------------------------------------------------------------------------------
+0  = Notification succeeded (general success)
+
+BUTTON CLICK CODES (1-2):
+-------------------------------------------------------------------------------
+1  = First button clicked (OK, Yes, or custom button 1)
+2  = Second button clicked (Cancel, No, or custom button 2)
+
+ERROR CODES (non-zero):
+-------------------------------------------------------------------------------
+1  = General error (when not a button click - check logs)
+Other = Method-specific errors
+
+===============================================================================
+METHOD-SPECIFIC BEHAVIOR
+===============================================================================
+
+WTS (WTSSendMessage):
+-------------------------------------------------------------------------------
+Exit Code: 1 = OK button clicked
+           2 = Cancel button clicked (when using OKCancel)
+           1 = Yes button clicked (when using YesNo)
+           2 = No button clicked (when using YesNo)
+
+helper-msgbox:
+-------------------------------------------------------------------------------
+Returns standard DialogResult values:
+  1 = OK / Yes clicked
+  2 = Cancel / No clicked
+
+helper-winforms:
+-------------------------------------------------------------------------------
+Returns DialogResult values:
+  1 = First button clicked (OK, Yes, or custom)
+  2 = Second button clicked (Cancel, No, or custom)
+
+helper-wpf:
+-------------------------------------------------------------------------------
+Returns custom values:
+  1 = First button clicked
+  2 = Second button clicked
+  0 = Window closed without clicking button
+
+helper-toast:
+-------------------------------------------------------------------------------
+Exit Code: 0 = Toast displayed successfully
+Note: Toast is non-blocking - user can click buttons later in Action Center
+      Exit code does NOT indicate which button was clicked!
+
+toast-system:
+-------------------------------------------------------------------------------
+Exit Code: 1 = Error (does not work from SYSTEM context)
+Note: This method is kept for academic purposes only
+
+===============================================================================
+USAGE IN SCRIPTS
+===============================================================================
+
+PowerShell Example:
+-------------------------------------------------------------------------------
+& SystemNotifier.exe --method helper-wpf --title "Confirm" --message "Proceed?" --buttons YesNo
+
+if ($LASTEXITCODE -eq 1) {
+    Write-Host "User clicked Yes/OK"
+    # Run your command here
+}
+elseif ($LASTEXITCODE -eq 2) {
+    Write-Host "User clicked No/Cancel"
+    # Handle cancellation
+}
+else {
+    Write-Host "Error or timeout occurred"
+}
+
+
+Batch/CMD Example:
+-------------------------------------------------------------------------------
+SystemNotifier.exe --method helper-msgbox --title "Confirm" --message "Delete?" --buttons OKCancel
+
+if %ERRORLEVEL% EQU 1 (
+    echo User clicked OK
+    REM Run your command here
+) else if %ERRORLEVEL% EQU 2 (
+    echo User clicked Cancel
+) else (
+    echo Error occurred
+)
+
+===============================================================================
+BLOCKING VS NON-BLOCKING METHODS
+===============================================================================
+
+BLOCKING (waits for user to click):
+-------------------------------------------------------------------------------
+- wts
+- helper-msgbox
+- helper-winforms
+- helper-wpf
+
+These methods:
+- Wait for user input before returning
+- Return exit code indicating which button was clicked
+- Ideal for confirmations and user choices
+- Script execution pauses until user responds
+
+NON-BLOCKING (returns immediately):
+-------------------------------------------------------------------------------
+- toast-system (doesn't work from SYSTEM - academic only)
+- helper-toast
+
+These methods:
+- Return immediately after displaying notification
+- Exit code 0 = notification displayed successfully
+- User can click buttons later from Action Center
+- Cannot run commands based on button clicks directly
+- Ideal for informational notifications
+
+===============================================================================
+BEST PRACTICES
+===============================================================================
+
+Use BLOCKING methods when:
+- You need to run different commands based on user choice
+- You need user confirmation before proceeding
+- Operation should wait for user decision
+
+Use NON-BLOCKING methods when:
+- Notification is informational only
+- User doesn't need to respond immediately
+- You don't want to interrupt script execution
+- Notification can be reviewed later in Action Center
+
+===============================================================================
+TIMEOUT BEHAVIOR
+===============================================================================
+
+When a notification times out:
+- Blocking methods: May return error code or special value
+- Non-blocking methods: Already returned success (0)
+- Check method-specific documentation for timeout behavior
+- Default timeout: 30 seconds (configurable with --timeout)
+
+===============================================================================

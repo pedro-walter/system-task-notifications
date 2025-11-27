@@ -1,0 +1,147 @@
+===============================================================================
+CUSTOM BUTTON TEXT - EXAMPLES
+===============================================================================
+
+All helper methods (helper-msgbox, helper-winforms, helper-wpf, helper-toast)
+now support customizable button text!
+
+===============================================================================
+BASIC USAGE
+===============================================================================
+
+Default buttons (using standard button types):
+-------------------------------------------------------------------------------
+SystemNotifier.exe --method helper-wpf --title "Confirm" --message "Are you sure?" --buttons OKCancel
+  → Displays: [OK] [Cancel]
+
+SystemNotifier.exe --method helper-winforms --title "Question" --message "Do you agree?" --buttons YesNo
+  → Displays: [Yes] [No]
+
+
+Custom button text:
+-------------------------------------------------------------------------------
+SystemNotifier.exe --method helper-wpf --title "Update" --message "Update available" --button1 "Install Now" --button2 "Remind Later"
+  → Displays: [Install Now] [Remind Later]
+
+SystemNotifier.exe --method helper-winforms --title "Action" --message "Choose action" --button1 "Proceed" --button2 "Abort"
+  → Displays: [Proceed] [Abort]
+
+
+Single custom button:
+-------------------------------------------------------------------------------
+SystemNotifier.exe --method helper-wpf --title "Info" --message "Operation complete" --button1 "Got it!"
+  → Displays: [Got it!]
+
+
+===============================================================================
+METHOD-SPECIFIC EXAMPLES
+===============================================================================
+
+Helper MessageBox (standard WinForms MessageBox):
+-------------------------------------------------------------------------------
+SystemNotifier.exe --method helper-msgbox --title "Confirm Delete" --message "Delete this file?" --buttons OKCancel
+  → Standard MessageBox with OK/Cancel buttons
+
+
+Helper WinForms (custom dialog):
+-------------------------------------------------------------------------------
+SystemNotifier.exe --method helper-winforms --title "Restart Required" --message "Restart now to complete installation?" --button1 "Restart Now" --button2 "Restart Later"
+  → Custom WinForms dialog with two buttons: [Restart Now] [Restart Later]
+
+
+Helper WPF (modern window):
+-------------------------------------------------------------------------------
+SystemNotifier.exe --method helper-wpf --title "Save Changes" --message "Do you want to save your changes before closing?" --button1 "Save" --button2 "Don't Save"
+  → Modern WPF window with two buttons: [Save] [Don't Save]
+
+
+Helper Toast (notification center):
+-------------------------------------------------------------------------------
+SystemNotifier.exe --method helper-toast --title "New Message" --message "You have a new message" --button1 "View" --button2 "Dismiss"
+  → Toast notification in Action Center with two buttons: [View] [Dismiss]
+
+
+===============================================================================
+BUTTON BEHAVIOR
+===============================================================================
+
+Two-Button Mode:
+- Triggered when --button2 is specified OR --buttons is OKCancel/YesNo
+- First button (--button1) returns DialogResult.OK (value 1)
+- Second button (--button2) returns DialogResult.Cancel (value 2)
+
+Single-Button Mode:
+- Only --button1 specified, no --button2
+- Button returns DialogResult.OK (value 1)
+
+Default Text:
+- If --button1 not specified: uses "OK" (or "Yes" for YesNo)
+- If --button2 not specified: uses "Cancel" (or "No" for YesNo)
+
+
+===============================================================================
+COMMAND-LINE PARAMETER REFERENCE
+===============================================================================
+
+--buttons <type>      Button type preset: OK, OKCancel, YesNo (default: OK)
+--button1 <text>      Custom text for first button (optional)
+--button2 <text>      Custom text for second button (optional)
+
+Notes:
+- Custom button text overrides the --buttons preset
+- If you specify --button2, you get two buttons even without --buttons
+- Quotes required for multi-word button text
+
+
+===============================================================================
+REAL-WORLD EXAMPLES
+===============================================================================
+
+Software Update Notification:
+-------------------------------------------------------------------------------
+SystemNotifier.exe --method helper-wpf ^
+  --title "Software Update Available" ^
+  --message "Version 2.0 is ready to install. Install now or schedule for later?" ^
+  --button1 "Install Now" ^
+  --button2 "Schedule"
+
+
+System Maintenance:
+-------------------------------------------------------------------------------
+SystemNotifier.exe --method helper-winforms ^
+  --title "Scheduled Maintenance" ^
+  --message "System will restart in 10 minutes for maintenance." ^
+  --button1 "Restart Now" ^
+  --button2 "Postpone"
+
+
+Backup Reminder:
+-------------------------------------------------------------------------------
+SystemNotifier.exe --method helper-toast ^
+  --title "Backup Reminder" ^
+  --message "It's been 7 days since your last backup." ^
+  --button1 "Backup Now" ^
+  --button2 "Remind Tomorrow"
+
+
+Security Alert:
+-------------------------------------------------------------------------------
+SystemNotifier.exe --method helper-wpf ^
+  --title "Security Alert" ^
+  --message "Unusual login attempt detected. Was this you?" ^
+  --button1 "Yes, It Was Me" ^
+  --button2 "No, Secure Account"
+
+
+===============================================================================
+NOTES
+===============================================================================
+
+1. The WTS method does NOT support custom button text (Windows API limitation)
+2. Toast-system method does NOT work from SYSTEM context (kept for academic purposes)
+3. Button text should be clear and action-oriented
+4. Keep button text concise (ideally 1-3 words)
+5. First button is typically the affirmative/primary action
+6. Second button is typically the negative/secondary action
+
+===============================================================================

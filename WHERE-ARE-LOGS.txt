@@ -1,0 +1,60 @@
+===============================================================================
+LOG FILE LOCATION
+===============================================================================
+
+Logs are now saved in the LOGS subfolder next to the executable:
+
+FULL PATH:
+-------------------------------------------------------------------------------
+C:\Users\pedro\development\system-notifications\src\SystemNotifier\bin\Debug\net9.0-windows10.0.19041.0\Logs
+
+
+RELATIVE PATH (from project root):
+-------------------------------------------------------------------------------
+src\SystemNotifier\bin\Debug\net9.0-windows10.0.19041.0\Logs
+
+
+LOG FILE NAME FORMAT:
+-------------------------------------------------------------------------------
+SystemNotifier-YYYY-MM-DD.log
+
+Example: SystemNotifier-2025-11-27.log
+
+
+QUICK COMMANDS TO VIEW LOGS:
+===============================================================================
+
+Open Logs Folder:
+-------------------------------------------------------------------------------
+explorer src\SystemNotifier\bin\Debug\net9.0-windows10.0.19041.0\Logs
+
+
+View Today's Log (Notepad):
+-------------------------------------------------------------------------------
+notepad src\SystemNotifier\bin\Debug\net9.0-windows10.0.19041.0\Logs\SystemNotifier-%date:~-4,4%-%date:~-10,2%-%date:~-7,2%.log
+
+
+View Last 20 Lines (PowerShell):
+-------------------------------------------------------------------------------
+$logFile = "src\SystemNotifier\bin\Debug\net9.0-windows10.0.19041.0\Logs\SystemNotifier-$(Get-Date -Format 'yyyy-MM-dd').log"
+Get-Content $logFile -Tail 20
+
+
+WHY THIS LOCATION?
+===============================================================================
+- Logs are saved next to the executable for easy access
+- No need for special permissions to write logs
+- Easy to find and review
+- Automatically created when first notification is sent
+- Rotates automatically (keeps 7 days)
+
+
+WHAT'S LOGGED?
+===============================================================================
+- Every notification attempt
+- Method used
+- Session information
+- Success/failure status
+- Error details if any occurred
+- Timestamps for all operations
+- User responses (for blocking methods like WTS)
