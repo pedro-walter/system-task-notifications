@@ -64,7 +64,7 @@ function Write-Log {
     }
 }
 
-# Path to executable (use full path from script directory)
+# Path to executable (supports both development and release scenarios)
 $scriptDir = $PSScriptRoot
 if ([string]::IsNullOrEmpty($scriptDir)) {
     $scriptDir = Split-Path -Parent $MyInvocation.MyCommand.Path
@@ -72,19 +72,39 @@ if ([string]::IsNullOrEmpty($scriptDir)) {
 if ([string]::IsNullOrEmpty($scriptDir)) {
     $scriptDir = Get-Location
 }
-$exe = Join-Path $scriptDir "src\SystemNotifier\bin\Debug\net9.0-windows10.0.19041.0\SystemNotifier.exe"
+
+# Try release location first (same directory as script)
+$exe = Join-Path $scriptDir "SystemNotifier.exe"
+
+# If not found, try development location
+if (-not (Test-Path $exe)) {
+    $exe = Join-Path $scriptDir "src\SystemNotifier\bin\Debug\net9.0-windows10.0.19041.0\SystemNotifier.exe"
+}
+
+# If still not found, try Release build
+if (-not (Test-Path $exe)) {
+    $exe = Join-Path $scriptDir "src\SystemNotifier\bin\Release\net9.0-windows10.0.19041.0\SystemNotifier.exe"
+}
 
 # Check if executable exists
 if (-not (Test-Path $exe)) {
     Write-Log "" -Level ERROR
     Write-Log "ERROR: SystemNotifier.exe not found!" -Level ERROR
-    Write-Log "Expected location: $exe" -Level WARNING
+    Write-Log "" -Level ERROR
+    Write-Log "Searched locations:" -Level WARNING
+    Write-Log "  1. $scriptDir\SystemNotifier.exe (release package)" -Level INFO
+    Write-Log "  2. $scriptDir\src\SystemNotifier\bin\Debug\...\SystemNotifier.exe (dev)" -Level INFO
+    Write-Log "  3. $scriptDir\src\SystemNotifier\bin\Release\...\SystemNotifier.exe (dev)" -Level INFO
     Write-Log "" -Level ERROR
     Write-Log "Please build the solution first:" -Level WARNING
     Write-Log "  dotnet build" -Level INFO
     Write-Log "" -Level ERROR
+    Write-Log "Or download the release package from GitHub" -Level WARNING
+    Write-Log "" -Level ERROR
     exit 1
 }
+
+Write-Log "Using executable: $exe" -Level INFO
 
 # Define unique messages and titles for each method
 $notifications = @{

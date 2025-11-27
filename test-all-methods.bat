@@ -11,15 +11,36 @@ REM Get the directory where this batch file is located
 set SCRIPT_DIR=%~dp0
 REM Remove trailing backslash
 if "%SCRIPT_DIR:~-1%"=="\" set SCRIPT_DIR=%SCRIPT_DIR:~0,-1%
-set EXE=%SCRIPT_DIR%\src\SystemNotifier\bin\Debug\net9.0-windows10.0.19041.0\SystemNotifier.exe
+
+REM Try release location first (same directory as script)
+set EXE=%SCRIPT_DIR%\SystemNotifier.exe
+
+REM If not found, try development Debug location
+if not exist "%EXE%" (
+    set EXE=%SCRIPT_DIR%\src\SystemNotifier\bin\Debug\net9.0-windows10.0.19041.0\SystemNotifier.exe
+)
+
+REM If still not found, try development Release location
+if not exist "%EXE%" (
+    set EXE=%SCRIPT_DIR%\src\SystemNotifier\bin\Release\net9.0-windows10.0.19041.0\SystemNotifier.exe
+)
 
 REM Check if executable exists
 if not exist "%EXE%" (
-    echo ERROR: SystemNotifier.exe not found at %EXE%
+    echo ERROR: SystemNotifier.exe not found!
+    echo.
+    echo Searched locations:
+    echo   1. %SCRIPT_DIR%\SystemNotifier.exe (release package)
+    echo   2. %SCRIPT_DIR%\src\SystemNotifier\bin\Debug\...\SystemNotifier.exe (dev)
+    echo   3. %SCRIPT_DIR%\src\SystemNotifier\bin\Release\...\SystemNotifier.exe (dev)
+    echo.
     echo Please build the solution first with: dotnet build
     pause
     exit /b 1
 )
+
+echo Using: %EXE%
+echo.
 
 echo Press any key to start testing...
 pause >nul

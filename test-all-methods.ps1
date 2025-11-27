@@ -6,7 +6,7 @@ Write-Host "System Notifications - Test Suite" -ForegroundColor Cyan
 Write-Host "========================================" -ForegroundColor Cyan
 Write-Host ""
 
-# Path to executable (use full path from script directory)
+# Path to executable (supports both development and release scenarios)
 $scriptDir = $PSScriptRoot
 if ([string]::IsNullOrEmpty($scriptDir)) {
     $scriptDir = Split-Path -Parent $MyInvocation.MyCommand.Path
@@ -14,15 +14,36 @@ if ([string]::IsNullOrEmpty($scriptDir)) {
 if ([string]::IsNullOrEmpty($scriptDir)) {
     $scriptDir = Get-Location
 }
-$exe = Join-Path $scriptDir "src\SystemNotifier\bin\Debug\net9.0-windows10.0.19041.0\SystemNotifier.exe"
+
+# Try release location first (same directory as script)
+$exe = Join-Path $scriptDir "SystemNotifier.exe"
+
+# If not found, try development location
+if (-not (Test-Path $exe)) {
+    $exe = Join-Path $scriptDir "src\SystemNotifier\bin\Debug\net9.0-windows10.0.19041.0\SystemNotifier.exe"
+}
+
+# If still not found, try Release build
+if (-not (Test-Path $exe)) {
+    $exe = Join-Path $scriptDir "src\SystemNotifier\bin\Release\net9.0-windows10.0.19041.0\SystemNotifier.exe"
+}
 
 # Check if executable exists
 if (-not (Test-Path $exe)) {
-    Write-Host "ERROR: SystemNotifier.exe not found at $exe" -ForegroundColor Red
+    Write-Host "ERROR: SystemNotifier.exe not found!" -ForegroundColor Red
+    Write-Host ""
+    Write-Host "Searched locations:" -ForegroundColor Yellow
+    Write-Host "  1. $scriptDir\SystemNotifier.exe (release package)" -ForegroundColor Gray
+    Write-Host "  2. $scriptDir\src\SystemNotifier\bin\Debug\...\SystemNotifier.exe (dev)" -ForegroundColor Gray
+    Write-Host "  3. $scriptDir\src\SystemNotifier\bin\Release\...\SystemNotifier.exe (dev)" -ForegroundColor Gray
+    Write-Host ""
     Write-Host "Please build the solution first with: dotnet build" -ForegroundColor Yellow
     Read-Host "Press Enter to exit"
     exit 1
 }
+
+Write-Host "Using: $exe" -ForegroundColor Green
+Write-Host ""
 
 Write-Host "Press any key to start testing..." -ForegroundColor Yellow
 $null = $Host.UI.RawUI.ReadKey("NoEcho,IncludeKeyDown")

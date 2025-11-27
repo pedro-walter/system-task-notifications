@@ -2,7 +2,21 @@
 # EXAMPLE: Run command based on which button user clicks
 # ============================================================================
 
-$exe = "src\SystemNotifier\bin\Debug\net9.0-windows10.0.19041.0\SystemNotifier.exe"
+# Path to executable (supports both development and release scenarios)
+$scriptDir = $PSScriptRoot
+if ([string]::IsNullOrEmpty($scriptDir)) { $scriptDir = Get-Location }
+
+$exe = Join-Path $scriptDir "SystemNotifier.exe"
+if (-not (Test-Path $exe)) {
+    $exe = Join-Path $scriptDir "src\SystemNotifier\bin\Debug\net9.0-windows10.0.19041.0\SystemNotifier.exe"
+}
+if (-not (Test-Path $exe)) {
+    $exe = Join-Path $scriptDir "src\SystemNotifier\bin\Release\net9.0-windows10.0.19041.0\SystemNotifier.exe"
+}
+if (-not (Test-Path $exe)) {
+    Write-Host "ERROR: SystemNotifier.exe not found!" -ForegroundColor Red
+    exit 1
+}
 
 Write-Host "Showing notification with two buttons..." -ForegroundColor Cyan
 
